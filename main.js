@@ -1,5 +1,7 @@
 const {addresses} = require('./addresses.json')
-const {faker} = require('@faker-js/faker')
+
+// Faker 10 is an ES module, so it can't be require()d. Load it the first time a name is asked for.
+const loadFaker = () => import('@faker-js/faker').then(m => m.faker)
 
 const addressFields = [
   "address1",
@@ -24,14 +26,15 @@ const titleCase = (str) =>
 const randomNumberBetween = (min, max) => Math.floor(Math.random() * (max - min + 1) + min)
 
 
-const generateFakerData = (type) => {
+const generateFakerData = async (type) => {
+  const faker = await loadFaker();
   switch (type) {
     case "firstName":
-      return faker.name.firstName();
+      return faker.person.firstName();
     case "lastName":
-      return faker.name.lastName();
+      return faker.person.lastName();
     case "fullName":
-      return faker.name.fullName();
+      return faker.person.fullName();
   }
 }
 
